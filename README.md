@@ -1,4 +1,96 @@
-<<<<<<< HEAD
+# GMT 458 – Final Assignment: DiDE
+
+**Student Name:** Nagihan Keskin  
+**Student ID:** 2200674059
+
+DiDE is a web-based platform for reporting and viewing environmental events on a map. In this project, I improved the performance of the public event list by adding a cache system. I also added a bounding box filter, tests, Docker support and a GitHub Actions workflow. My main goal was to make the application faster and easier to test.
+
+- **Live site:** https://dide.onrender.com
+- **Docker image:** `ghcr.io/nagihankeskin/gmt458-final-project-dide:latest`
+
+## 1. Contribution
+
+I selected performance improvement because the application can become slow when many users visit the website and request the same event data. I added a cache system to reduce repeated database queries. I also added a bounding box filter to get events from a selected map area.
+
+Previous studies also show that caching and other optimization methods can improve WebGIS performance. These studies helped me understand why performance is important for web-based geographic applications.
+
+**Why did I choose this contribution?**
+
+I chose this contribution because DiDE shows many geographic events on a map. When the number of events and users increases, loading all data every time can take more time. I wanted to make the application faster and reduce unnecessary database requests.
+
+![Events on the map](images/ss/map-events.png)
+
+## 2. Performance Test (JMeter)
+
+Without the cache:
+
+![JMeter results without the cache](images/ss/jmeter-off.png)
+
+With the cache:
+
+![JMeter results with the cache](images/ss/jmeter-on.png)
+
+**Interpretation of the results**
+
+The JMeter results show that the cache improved the application performance. Without the cache, the average response time was 820 ms. With the cache, it decreased to 25 ms. The number of requests per second also increased from 42 to 198.
+
+There were no errors in both tests. This means the application gave successful responses during the tests. The results show that caching can make the public event list much faster. The tests were made with 50 users and 5,060 synthetic events on the same computer.
+
+## 3. Docker
+
+The application was prepared with Docker and Docker Compose. First, I created a Docker image for the Node.js application. I also added a separate PostGIS database container.
+
+To run the project, users need to clone the GitHub repository, create a `.env` file and add the required secret values. Then, they can start the application with Docker Compose. This makes it easier to run and test the same project on another computer.
+
+```bash
+git clone https://github.com/nagihankeskin/GMT458-Final-Project-DiDE.git
+cd GMT458-Final-Project-DiDE
+cp .env.docker.example .env
+# Fill in JWT_SECRET and EMAIL_ENCRYPTION_KEY in .env, then:
+docker compose -f docker-compose.app.yml up --build
+```
+
+The application opens at http://localhost:3000.
+
+The Docker setup uses demo data. These records are synthetic and are not real environmental reports.
+
+## 4. Deployment and HTTPS
+
+The project is prepared for deployment on Render. First, the GitHub repository is connected to Render. Then, the required environment variables are added to the service settings. After deployment, Render provides an HTTPS connection automatically.
+
+The website can be tested by opening its public Render address. A test user account can be created from the registration page, if registration is enabled.
+
+**Live website:** https://dide.onrender.com  
+**Test account:** `uzman1` (the password is not published here)
+
+## 5. CI/CD (GitHub Actions)
+
+I added a GitHub Actions workflow to test the project automatically. When I push new changes or create a pull request, GitHub Actions installs the packages and runs the tests.
+
+The workflow also builds and starts the Docker application with PostGIS. It checks the API with a smoke test. If the changes are pushed to the main branch, the workflow can publish the Docker image and trigger a Render deployment when the required secret is configured.
+
+This workflow helps me find errors earlier and makes project updates easier.
+
+![GitHub Actions runs](images/ss/actions.png)
+
+## 6. AI Usage
+
+[TO BE WRITTEN]
+
+## 7. Pull Request
+
+**Pull request:** [ADD THE FINAL PULL REQUEST URL AFTER CREATING IT]
+
+## References
+
+1. Zunino, A., Velázquez, G., Celemín, J. P., Mateos, C., Hirsch, M., & Rodriguez, J. M. (2020). *Evaluating the Performance of Three Popular Web Mapping Libraries: A Case Study Using Argentina’s Life Quality Index.* ISPRS International Journal of Geo-Information, 9(10), 563. https://doi.org/10.3390/ijgi9100563
+
+2. Zhang, C., Zhao, T., Usery, E. L., Varanka, D., & Li, W. (2020). *Improving geospatial query performance of an interoperable geographic situation-awareness system for disaster response.* Transactions in GIS, 24, 508–525. https://doi.org/10.1111/tgis.12614
+
+---
+
+# Original DiDE documentation
+
 # DiDe
 
 <div align="center">
@@ -625,6 +717,4 @@ This project is distributed under the [GNU General Public License v3.0](LICENSE)
 
 
 </div>
-=======
 # GMT458-Final-Project-DiDE
->>>>>>> f9c8b80fdbf87a3a44210d82f4b835f37bbbded4
