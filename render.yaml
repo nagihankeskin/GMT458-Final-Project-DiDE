@@ -1,26 +1,21 @@
-# Render Blueprint: DiDE web service (Docker) + PostgreSQL/PostGIS, both on the free plan.
+# Render Blueprint: DiDE web service (Docker) on the free plan.
+# It uses the existing Render Postgres database named "dide-database" (Oregon), which was
+# created in the dashboard. docker/start.js creates the PostGIS tables on the first start.
 # Render provides https automatically. Free limits: the service sleeps when idle, uploaded
 # photos are lost on restart, and the database expires 30 days after its creation.
-databases:
-  - name: dide-db
-    plan: free
-    region: frankfurt
-    postgresMajorVersion: "16"
-    ipAllowList: []            # only reachable from the web service, not from the internet
-
 services:
   - type: web
     name: dide
     runtime: docker
     plan: free
-    region: frankfurt
+    region: oregon             # must be the same region as the database
     branch: main
     healthCheckPath: /health
     autoDeployTrigger: "off"   # GitHub Actions deploys after the tests pass
     envVars:
       - key: DATABASE_URL
         fromDatabase:
-          name: dide-db
+          name: dide-database
           property: connectionString
       - key: JWT_SECRET
         generateValue: true
