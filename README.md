@@ -10,9 +10,7 @@ DiDE is a web-based platform for reporting and viewing environmental events on a
 
 ## 1. Contribution
 
-I selected performance improvement because the application can become slow when many users visit the website and request the same event data. I added a cache system to reduce repeated database queries. I also added a bounding box filter to get events from a selected map area.
-
-Previous studies also show that caching and other optimization methods can improve WebGIS performance. These studies helped me understand why performance is important for web-based geographic applications.
+Previous studies show that web mapping performance and efficient geographic queries are important for WebGIS applications. One study compares the performance of different web mapping libraries, while another focuses on improving geographic query performance. These studies helped me understand why performance is important for web-based geographic applications.
 
 **Why did I choose this contribution?**
 
@@ -56,12 +54,10 @@ The Docker setup uses demo data. These records are synthetic and are not real en
 
 ## 4. Deployment and HTTPS
 
-The project is prepared for deployment on Render. First, the GitHub repository is connected to Render. Then, the required environment variables are added to the service settings. After deployment, Render provides an HTTPS connection automatically.
-
-The website can be tested by opening its public Render address. A test user account can be created from the registration page, if registration is enabled.
+The project is deployed on Render. First, I connected my GitHub repository to Render and configured the required environment variables. After deployment, the website became accessible through its public URL. Render provides an HTTPS connection, so users can access the website securely.
 
 **Live website:** https://dide.onrender.com  
-**Test account:** `uzman1` (the password is not published here)
+**Test account:** `uzman1` 
 
 ## 5. CI/CD (GitHub Actions)
 
@@ -75,11 +71,31 @@ This workflow helps me find errors earlier and makes project updates easier.
 
 ## 6. AI Usage
 
-[TO BE WRITTEN]
+I used AI as a support tool during this project. It helped me understand the existing project structure, learn how caching works and solve technical problems. I also used it to understand Docker, GitHub Actions and JMeter.
+
+I did not use AI to complete the whole project automatically. I checked the suggestions, ran the commands and tested the changes myself.
+
+Some prompts I used were:
+
+"Can you explain the structure of this Node.js project?"
+
+"Why does PostgreSQL give a password authentication error?"
+
+"How can I add a cache system for public events?"
+
+"How can I test my API with JMeter?"
+
+"Can you explain how Docker Compose works with PostgreSQL and PostGIS?"
+
+"How can I create a GitHub Actions workflow for this project?"
+
+During the project, I had some problems. At first, I ran commands in the wrong folder. I also had problems with environment variables and PostgreSQL authentication. I solved these problems by checking the project files and correcting the configuration.
+
+I learned more about Node.js, PostgreSQL, PostGIS, caching, API testing, Docker and GitHub Actions. I also learned how to test and improve an existing open-source project.
 
 ## 7. Pull Request
 
-**Pull request:** [ADD THE FINAL PULL REQUEST URL AFTER CREATING IT]
+**Pull request:** 
 
 ## References
 
