@@ -97,8 +97,8 @@ The project is deployed on Render. First, I connected my GitHub repository to Re
 The website uses the free plan of Render. It sleeps when nobody uses it, so the first opening can take about one minute.
 
 **Live website:** https://dide.onrender.com  
-**Test account:** `uzman1` 
-**Test account password:** 'nnnn'
+**Test account:** `uzman1`  
+**Test account password:** `nnnn`
 
 ## 5. CI/CD (GitHub Actions)
 
