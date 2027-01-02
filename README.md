@@ -98,6 +98,7 @@ The website uses the free plan of Render. It sleeps when nobody uses it, so the 
 
 **Live website:** https://dide.onrender.com  
 **Test account:** `uzman1` 
+**Test account password:** 'nnnn'
 
 ## 5. CI/CD (GitHub Actions)
 
