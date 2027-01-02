@@ -10,15 +10,29 @@ DiDE is a web-based platform for reporting and viewing environmental events on a
 
 ## 1. Contribution
 
-Previous studies show that web mapping performance and efficient geographic queries are important for WebGIS applications. One study compares the performance of different web mapping libraries, while another focuses on improving geographic query performance. These studies helped me understand why performance is important for web-based geographic applications.
+Previous studies show that web mapping performance and efficient geographic queries are important for WebGIS applications. Zunino et al. (2020) compare the performance and network usage of three web mapping libraries. They show that the way map data is sent to the browser changes how much network traffic is needed. Zhang et al. (2020) test optimization techniques for slow geographic queries in a disaster response system. These studies helped me understand why performance is important for web-based geographic applications.
 
 **Why did I choose this contribution?**
 
 I chose this contribution because DiDE shows many geographic events on a map. When the number of events and users increases, loading all data every time can take more time. I wanted to make the application faster and reduce unnecessary database requests.
 
+**What did I add?**
+
+| Feature | What it does | Where |
+|---|---|---|
+| Cache for public events | The event list is the same for every visitor who is not logged in. The server now keeps this list in memory for 10 seconds, so it does not ask the database again for every visitor. When someone adds, edits or deletes an event, the cache is cleared and the new data is visible immediately. Lists of logged-in users are never cached, because they contain personal fields. | `lib/eventsCache.js`, `index.js` |
+| Bounding box filter | `GET /api/events_all?bbox=minLng,minLat,maxLng,maxLat` returns only the events inside the selected map area. It uses the PostGIS spatial index. | `lib/eventsCache.js`, `index.js` |
+| Tests | Unit tests for both features and a smoke test for the running application. | `test/` |
+
+The cache reduces the number of database queries, and the bounding box filter reduces the amount of data that is sent. If `bbox` is not used, the API returns the same data as before, so the existing map continues to work.
+
+**Limitations:** The map interface does not use the `bbox` parameter yet; it is available in the API. Changes made directly in the database with SQL can take up to 10 seconds to appear.
+
 ![Events on the map](images/ss/map-events.png)
 
 ## 2. Performance Test (JMeter)
+
+The test plan is in [`performance/jmeter/dide-citizen.jmx`](performance/jmeter/dide-citizen.jmx). It simulates 50 visitors who open the map at the same time. Each visitor requests the site settings, the full event list and the events in a selected area. I ran the same test with the cache off (`EVENTS_CACHE_SECONDS=0`) and on.
 
 Without the cache:
 
@@ -30,9 +44,18 @@ With the cache:
 
 **Interpretation of the results**
 
+| Average response time | Cache off | Cache on |
+|---|---|---|
+| `GET config` | 493 ms | 13 ms |
+| `GET events_all` | 1003 ms | 23 ms |
+| `GET events_all` with `bbox` | 980 ms | 39 ms |
+| **All requests** | **820 ms** | **25 ms** |
+
 The JMeter results show that the cache improved the application performance. Without the cache, the average response time was 820 ms. With the cache, it decreased to 25 ms. The number of requests per second also increased from 42 to 198.
 
 There were no errors in both tests. This means the application gave successful responses during the tests. The results show that caching can make the public event list much faster. The tests were made with 50 users and 5,060 synthetic events on the same computer.
+
+Only the full event list is cached, but the other two requests also became faster. The reason is that the server and the database were less busy. Each test was run once for about 22 seconds, and JMeter and the server shared the same computer, so the results on a real server can be different.
 
 ## 3. Docker
 
@@ -44,17 +67,34 @@ To run the project, users need to clone the GitHub repository, create a `.env` f
 git clone https://github.com/nagihankeskin/GMT458-Final-Project-DiDE.git
 cd GMT458-Final-Project-DiDE
 cp .env.docker.example .env
-# Fill in JWT_SECRET and EMAIL_ENCRYPTION_KEY in .env, then:
+# Fill in JWT_SECRET, EMAIL_ENCRYPTION_KEY and DOCKER_DB_PASSWORD in .env, then:
 docker compose -f docker-compose.app.yml up --build
 ```
 
 The application opens at http://localhost:3000.
+
+To use the ready image instead of building it, add this line to `.env`:
+
+```
+DIDE_IMAGE=ghcr.io/nagihankeskin/gmt458-final-project-dide:latest
+```
+
+Then run:
+
+```bash
+docker compose -f docker-compose.app.yml pull
+docker compose -f docker-compose.app.yml up --no-build
+```
+
+To log in and add events, set `DEMO_EXPERT_USERNAME` and `DEMO_EXPERT_PASSWORD` in `.env` before starting. This creates an expert account in your local database. To stop the application and delete its data, run `docker compose -f docker-compose.app.yml down -v`.
 
 The Docker setup uses demo data. These records are synthetic and are not real environmental reports.
 
 ## 4. Deployment and HTTPS
 
 The project is deployed on Render. First, I connected my GitHub repository to Render and configured the required environment variables. After deployment, the website became accessible through its public URL. Render provides an HTTPS connection, so users can access the website securely.
+
+The website uses the free plan of Render. It sleeps when nobody uses it, so the first opening can take about one minute.
 
 **Live website:** https://dide.onrender.com  
 **Test account:** `uzman1` 
@@ -101,7 +141,7 @@ I learned more about Node.js, PostgreSQL, PostGIS, caching, API testing, Docker 
 
 1. Zunino, A., Velázquez, G., Celemín, J. P., Mateos, C., Hirsch, M., & Rodriguez, J. M. (2020). *Evaluating the Performance of Three Popular Web Mapping Libraries: A Case Study Using Argentina’s Life Quality Index.* ISPRS International Journal of Geo-Information, 9(10), 563. https://doi.org/10.3390/ijgi9100563
 
-2. Zhang, C., Zhao, T., Usery, E. L., Varanka, D., & Li, W. (2020). *Improving geospatial query performance of an interoperable geographic situation-awareness system for disaster response.* Transactions in GIS, 24, 508–525. https://doi.org/10.1111/tgis.12614
+2. Zhang, C., Zhao, T., Usery, E. L., Varanka, D., & Li, W. (2020). *Improving geospatial query performance of an interoperable geographic situation-awareness system (IGSAS) for disaster response.* Transactions in GIS, 24(2), 508–525. https://doi.org/10.1111/tgis.12614
 
 ---
 
