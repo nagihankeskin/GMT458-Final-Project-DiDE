@@ -58,6 +58,7 @@ The project is deployed on Render. First, I connected my GitHub repository to Re
 
 **Live website:** https://dide.onrender.com  
 **Test account:** `uzman1` 
+**Test account password:** 'nnnn'
 
 ## 5. CI/CD (GitHub Actions)
 
